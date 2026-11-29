@@ -21,12 +21,13 @@ The app needs **Workflows: read and write** permission to update GitHub Actions 
 
 | Update type | PRs | Merge |
 | --- | --- | --- |
-| Patch (production dependencies) | One PR per package. | Automerged once CI passes. |
-| Minor (production dependencies) | One PR per package. | Human review. |
+| Patch (production dependencies, pnpm, Node.js) | One PR per package. | Automerged once CI passes. |
+| Minor from 1.0 or later (production dependencies, pnpm, Node.js) | One PR per package. | Automerged once CI passes. |
+| Minor from 0.x (production dependencies) | One PR per package. | Human review; a 0.x minor can be breaking. |
 | Minor and patch (npm devDependencies) | Grouped under **dev dependencies (non-major)**. | Automerged once CI passes. |
 | Minor and patch (GitHub Actions) | Grouped under **GitHub Actions (non-major)**. | Automerged once CI passes. |
 | Major | Listed in the Dependency Dashboard issue. Check the approval box before Renovate creates the branch/PR. | Human review. |
-| Security fix | Raised when a fix is available, bypassing the schedule, release-age delay, and dashboard approval. Labeled `security`. | Human review. |
+| Security fix | One PR per package, raised once the fix is 3 days old, bypassing the schedule and dashboard approval. Labeled `security`. | Follows the update type: patch and minor from 1.0 or later are automerged once CI passes; major and 0.x minor production fixes get human review. |
 
 Packages that release together (for example `@babel/*`) are grouped by `config:recommended`.
 
@@ -36,7 +37,7 @@ Packages that release together (for example `@babel/*`) are grouped by `config:r
 
 ### 3-day release age
 
-Renovate does not propose a version until it has been released for **3 days**, in every ecosystem (`minimumReleaseAge`). This gives malware scanners and maintainers time to catch and pull a compromised release. Security fixes skip the wait.
+Renovate does not propose a version until it has been released for **3 days**, in every ecosystem (`minimumReleaseAge`). This gives malware scanners and maintainers time to catch and pull a compromised release. Security fixes wait too (`vulnerabilityAlerts.minimumReleaseAge`), because they can be automerged.
 
 - **Missing release dates:** if a registry does not publish release timestamps, Renovate holds those updates and lists them as pending in the Dependency Dashboard. Add a per-package rule if one needs to go through.
 - **Transitive dependencies:** Renovate only checks the versions it writes into manifests. In pnpm repositories, also set pnpm's `minimumReleaseAge` in `pnpm-workspace.yaml` so indirect dependencies resolved during install get the same wait.
@@ -50,7 +51,7 @@ Renovate's default limits (10 open PRs, 2 new PRs per hour) keep an outdated rep
 - **CI is the reviewer.** Renovate merges only after the branch has passing status checks. A repository with no CI gets the PRs but never automerges them.
 - **Merge window:** weekdays, 10 a.m. to 5 p.m. IST, so someone is around if `main` breaks.
 - **One merge per run.** Renovate merges itself (`platformAutomerge: false`) so it can check CI and honor the window; it merges one PR per repository per run, so a backlog drains over several runs.
-- **Failing PRs stay open** and point at a single package. Those are the only Renovate PRs that need a person, besides minor production updates, majors, and security fixes.
+- **Failing PRs stay open** and point at a single package. Those are the only Renovate PRs that need a person, besides 0.x minor production updates and majors.
 - **Weekly sweep:** search GitHub for `is:pr is:open author:app/renovate org:<org>` to see every open Renovate PR across repositories, and `is:issue is:open author:app/renovate "Dependency Dashboard" org:<org>` to list every repository's dashboard and check for majors awaiting approval.
 
 Dashboard approval allows Renovate to create an update PR; it does not merge it.
