@@ -21,8 +21,9 @@ The app needs **Workflows: read and write** permission to update GitHub Actions 
 
 | Update type | PRs | Merge |
 | --- | --- | --- |
-| Patch (production dependencies) | One PR per package. | Automerged once CI passes. |
-| Minor (production dependencies) | One PR per package. | Human review. |
+| Patch (production dependencies, pnpm, Node.js) | One PR per package. | Automerged once CI passes. |
+| Minor from 1.0 or later (production dependencies, pnpm, Node.js) | One PR per package. | Automerged once CI passes. |
+| Minor from 0.x (production dependencies) | One PR per package. | Human review; a 0.x minor can be breaking. |
 | Minor and patch (npm devDependencies) | Grouped under **dev dependencies (non-major)**. | Automerged once CI passes. |
 | Minor and patch (GitHub Actions) | Grouped under **GitHub Actions (non-major)**. | Automerged once CI passes. |
 | Major | Listed in the Dependency Dashboard issue. Check the approval box before Renovate creates the branch/PR. | Human review. |
@@ -50,7 +51,7 @@ Renovate's default limits (10 open PRs, 2 new PRs per hour) keep an outdated rep
 - **CI is the reviewer.** Renovate merges only after the branch has passing status checks. A repository with no CI gets the PRs but never automerges them.
 - **Merge window:** weekdays, 10 a.m. to 5 p.m. IST, so someone is around if `main` breaks.
 - **One merge per run.** Renovate merges itself (`platformAutomerge: false`) so it can check CI and honor the window; it merges one PR per repository per run, so a backlog drains over several runs.
-- **Failing PRs stay open** and point at a single package. Those are the only Renovate PRs that need a person, besides minor production updates, majors, and security fixes.
+- **Failing PRs stay open** and point at a single package. Those are the only Renovate PRs that need a person, besides 0.x minor production updates, majors, and security fixes.
 - **Weekly sweep:** search GitHub for `is:pr is:open author:app/renovate org:<org>` to see every open Renovate PR across repositories, and `is:issue is:open author:app/renovate "Dependency Dashboard" org:<org>` to list every repository's dashboard and check for majors awaiting approval.
 
 Dashboard approval allows Renovate to create an update PR; it does not merge it.
