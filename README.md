@@ -27,6 +27,7 @@ The app needs **Workflows: read and write** permission to update GitHub Actions 
 | Minor and patch (npm devDependencies) | Grouped under **dev dependencies (non-major)**. | Automerged once CI passes. |
 | Minor and patch (GitHub Actions) | Grouped under **GitHub Actions (non-major)**. | Automerged once CI passes. |
 | Major | Listed in the Dependency Dashboard issue. Check the approval box before Renovate creates the branch/PR. | Human review. |
+| Lock file maintenance | One PR per repository each Monday that re-resolves the lock file, pulling in newer in-range versions of transitive dependencies. | Automerged once CI passes. |
 | Security fix | One PR per package, raised once the fix is 3 days old, bypassing the schedule and dashboard approval. Labeled `security`. | Follows the update type: patch and minor from 1.0 or later are automerged once CI passes; major and 0.x minor production fixes get human review. |
 
 Packages that release together (for example `@babel/*`) are grouped by `config:recommended`.
@@ -93,6 +94,8 @@ Renovate uses two vulnerability sources:
 | --- | --- |
 | OSV (`osvVulnerabilityAlerts`) | Direct dependencies in supported ecosystems. |
 | GitHub Dependabot alerts (`vulnerabilityAlerts`) | Can include transitive dependencies. These PRs receive the `security` label. |
+
+**Transitive alerts:** Renovate raises security PRs only for direct dependencies. Alerts on transitive dependencies are cleared by the weekly lock file maintenance PR when the parent's version range allows the patched version; otherwise add a pnpm override or update the parent.
 
 In adopting repositories:
 

@@ -19,6 +19,10 @@
     "labels": ["security"],
     "minimumReleaseAge": "3 days"
   },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
   "packageRules": [
     {
       "description": "Stay on TypeScript < 7 (the Go-based compiler breaks too much tooling)",
